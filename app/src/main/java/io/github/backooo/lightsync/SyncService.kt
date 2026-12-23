@@ -49,7 +49,8 @@ class SyncService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == UPDATE) {
-            engine?.let(settings::applyTo) ?: stopSelf()
+            engine?.let(settings::applyTo)
+            if (projection == null) stopSelf()
             return START_NOT_STICKY
         }
         if (projection != null) return START_NOT_STICKY
@@ -111,7 +112,8 @@ class SyncService : Service() {
         val areaId = settings.areaId!!
         val bridge = HueBridge(host, settings.appKey, settings.fingerprint)
         val area = bridge.area(areaId)
-        val e = engine ?: ColorEngine(area.channels).also { settings.applyTo(it); engine = it }
+        // New for every connection: the area and its channels may have changed in the meantime.
+        val e = ColorEngine(area.channels).also { settings.applyTo(it); engine = it }
         val ids = area.channels.map { it.id }.toIntArray()
         bridge.setStreaming(areaId, true)
         var watchdog: Thread? = null

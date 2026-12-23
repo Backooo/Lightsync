@@ -19,6 +19,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import java.net.Inet4Address
 import kotlin.concurrent.thread
 
 class MainActivity : Activity() {
@@ -72,7 +73,8 @@ class MainActivity : Activity() {
         val seen = SyncService.framesSeen
         val black = if (seen > 0) SyncService.framesBlack * 100 / seen else 0
         status.text = buildString {
-            append(message ?: SyncService.status ?: getString(R.string.status_stopped))
+            append(SyncService.status ?: getString(R.string.status_stopped))
+            message?.let { append("\n" + it) }
             if (seen > 0) append("\n" + getString(R.string.frames, seen, black))
             if (seen > 100 && black > 80) append("\n" + getString(R.string.frames_black))
         }
@@ -129,16 +131,18 @@ class MainActivity : Activity() {
         var finished = false
         lateinit var listener: NsdManager.DiscoveryListener
         fun finish(host: String?) {
-            if (finished || isDestroyed) return
+            if (finished) return
             finished = true
             runCatching { nsd.stopServiceDiscovery(listener) }
+            if (isDestroyed) return
             if (host != null) askPair(host) else askHost()
         }
         listener = object : NsdManager.DiscoveryListener {
             override fun onServiceFound(info: NsdServiceInfo) {
                 @Suppress("DEPRECATION")
                 nsd.resolveService(info, object : NsdManager.ResolveListener {
-                    override fun onServiceResolved(i: NsdServiceInfo) { val h = i.host?.hostAddress; ui.post { if (h != null) finish(h) } }
+                    // IPv6 addresses would break the URL; without IPv4 the manual input follows.
+                    override fun onServiceResolved(i: NsdServiceInfo) { val h = (i.host as? Inet4Address)?.hostAddress; ui.post { if (h != null) finish(h) } }
                     override fun onResolveFailed(i: NsdServiceInfo, e: Int) {}
                 })
             }
