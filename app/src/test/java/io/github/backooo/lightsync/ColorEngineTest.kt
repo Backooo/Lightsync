@@ -1,4 +1,4 @@
-package de.lichtsync.shield
+package io.github.backooo.lightsync
 
 import org.junit.Assert.*
 import org.junit.Test

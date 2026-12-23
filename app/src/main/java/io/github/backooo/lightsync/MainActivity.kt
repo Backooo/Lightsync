@@ -1,4 +1,4 @@
-package de.lichtsync.shield
+package io.github.backooo.lightsync
 
 import android.app.Activity
 import android.app.AlertDialog
@@ -37,7 +37,7 @@ class MainActivity : Activity() {
         super.onCreate(state)
         settings = Settings(this)
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(56), dp(32), dp(56), dp(32)) }
-        box.addView(TextView(this).apply { text = "Lichtsync"; textSize = 30f; setTextColor(Color.WHITE) })
+        box.addView(TextView(this).apply { text = getString(R.string.app_name); textSize = 30f; setTextColor(Color.WHITE) })
         status = TextView(this).apply { textSize = 17f; setTextColor(0xFFB8C4CE.toInt()); setPadding(0, dp(6), 0, dp(14)) }
         box.addView(status)
         start = button(box) { toggle() }
@@ -72,16 +72,16 @@ class MainActivity : Activity() {
         val seen = SyncService.framesSeen
         val black = if (seen > 0) SyncService.framesBlack * 100 / seen else 0
         status.text = buildString {
-            append(message ?: SyncService.status)
-            if (seen > 0) append("\nBilder: $seen, davon schwarz: $black %")
-            if (seen > 100 && black > 80) append("\nDas Videobild ist nicht lesbar. Bitte „Tunneled Playback“ in Stremio bzw. SmartTube ausschalten.")
+            append(message ?: SyncService.status ?: getString(R.string.status_stopped))
+            if (seen > 0) append("\n" + getString(R.string.frames, seen, black))
+            if (seen > 100 && black > 80) append("\n" + getString(R.string.frames_black))
         }
-        start.text = if (SyncService.running) "Synchronisierung stoppen" else "Synchronisierung starten"
-        bridge.text = if (s.appKey == null) "Hue Bridge suchen und koppeln" else "Hue Bridge: ${s.host} (neu koppeln)"
-        area.text = "Entertainment-Bereich: ${s.areaName ?: "auswählen"}"
-        bright.text = "Helligkeit: ${Settings.BRIGHTNESS[s.brightness].first}"
-        speed.text = "Reaktion: ${Settings.SPEED[s.speed].first}"
-        color.text = "Farben: ${Settings.COLOR[s.color].first}"
+        start.text = getString(if (SyncService.running) R.string.stop else R.string.start)
+        bridge.text = if (s.appKey == null) getString(R.string.find_bridge) else getString(R.string.bridge_paired, s.host)
+        area.text = getString(R.string.area, s.areaName ?: getString(R.string.area_none))
+        bright.text = getString(R.string.brightness, Settings.BRIGHTNESS[s.brightness])
+        speed.text = getString(R.string.speed, getString(Settings.SPEED[s.speed].first))
+        color.text = getString(R.string.color, getString(Settings.COLOR[s.color].first))
     }
 
     private fun say(text: String?) { message = text; refresh() }
@@ -107,7 +107,7 @@ class MainActivity : Activity() {
     @Deprecated("The direct route without AndroidX")
     override fun onActivityResult(request: Int, result: Int, data: Intent?) {
         if (request != 1) return
-        if (result != RESULT_OK || data == null) { say("Ohne Bildschirmaufnahme kann die App keine Farben lesen."); return }
+        if (result != RESULT_OK || data == null) { say(getString(R.string.capture_needed)); return }
         startForegroundService(Intent(this, SyncService::class.java).putExtra(SyncService.CODE, result).putExtra(SyncService.DATA, data))
     }
 
@@ -118,13 +118,13 @@ class MainActivity : Activity() {
             val r = runCatching(work)
             ui.post {
                 if (isDestroyed) return@post
-                r.onSuccess(done).onFailure { say("Fehler: ${it.message ?: it.javaClass.simpleName}") }
+                r.onSuccess(done).onFailure { say(getString(R.string.error, (it as? HueException)?.describe(this) ?: it.message ?: it.javaClass.simpleName)) }
             }
         }
     }
 
     private fun findBridge() {
-        say("Suche Hue Bridge im Heimnetz …")
+        say(getString(R.string.searching))
         val nsd = getSystemService(Context.NSD_SERVICE) as NsdManager
         var finished = false
         lateinit var listener: NsdManager.DiscoveryListener
@@ -153,37 +153,37 @@ class MainActivity : Activity() {
     }
 
     private fun askHost() {
-        say("Keine Bridge automatisch gefunden.")
-        val input = EditText(this).apply { inputType = InputType.TYPE_CLASS_PHONE; hint = "z. B. 192.168.178.20"; setText(settings.host ?: "") }
-        AlertDialog.Builder(this).setTitle("IP-Adresse der Hue Bridge").setView(input)
-            .setPositiveButton("Weiter") { _, _ -> input.text.toString().trim().takeIf { it.isNotEmpty() }?.let(::askPair) }
-            .setNegativeButton("Abbrechen", null).show()
+        say(getString(R.string.not_found))
+        val input = EditText(this).apply { inputType = InputType.TYPE_CLASS_PHONE; hint = getString(R.string.ip_hint); setText(settings.host ?: "") }
+        AlertDialog.Builder(this).setTitle(R.string.ip_title).setView(input)
+            .setPositiveButton(R.string.next) { _, _ -> input.text.toString().trim().takeIf { it.isNotEmpty() }?.let(::askPair) }
+            .setNegativeButton(R.string.cancel, null).show()
     }
 
     private fun askPair(host: String) {
-        say("Bridge: $host")
-        AlertDialog.Builder(this).setTitle("Bridge $host koppeln")
-            .setMessage("Drücke die runde Taste auf der Hue Bridge und wähle danach innerhalb von 30 Sekunden „Koppeln“.")
-            .setPositiveButton("Koppeln") { _, _ ->
-                load("Koppeln …", { val b = HueBridge(host); b.pair() to b.fingerprint }) { (p, fp) ->
+        say(getString(R.string.bridge_found, host))
+        AlertDialog.Builder(this).setTitle(getString(R.string.pair_title, host))
+            .setMessage(R.string.pair_text)
+            .setPositiveButton(R.string.pair) { _, _ ->
+                load(getString(R.string.pairing), { val b = HueBridge(host); b.pair() to b.fingerprint }) { (p, fp) ->
                     settings.host = host; settings.fingerprint = fp
                     settings.appKey = p.appKey; settings.clientKey = p.clientKey
                     settings.areaId = null; settings.areaName = null
                     chooseArea()
                 }
-            }.setNeutralButton("Andere IP") { _, _ -> askHost() }.setNegativeButton("Abbrechen", null).show()
+            }.setNeutralButton(R.string.other_ip) { _, _ -> askHost() }.setNegativeButton(R.string.cancel, null).show()
     }
 
     private fun chooseArea() {
         val host = settings.host
         if (settings.appKey == null || host == null) { findBridge(); return }
-        load("Lade Entertainment-Bereiche …", { HueBridge(host, settings.appKey, settings.fingerprint).areas() }) { list ->
-            if (list.isEmpty()) { say("Kein Entertainment-Bereich vorhanden. Bitte in der Hue App unter „Sync“ anlegen."); return@load }
-            say("Bereich auswählen")
-            AlertDialog.Builder(this).setTitle("Entertainment-Bereich")
-                .setItems(list.map { "${it.name} (${it.channels.size} Kanäle)" }.toTypedArray()) { _, i ->
+        load(getString(R.string.loading_areas), { HueBridge(host, settings.appKey, settings.fingerprint).areas() }) { list ->
+            if (list.isEmpty()) { say(getString(R.string.no_areas)); return@load }
+            say(getString(R.string.choose_area))
+            AlertDialog.Builder(this).setTitle(R.string.choose_area)
+                .setItems(list.map { getString(R.string.area_item, it.name, it.channels.size) }.toTypedArray()) { _, i ->
                     settings.areaId = list[i].id; settings.areaName = list[i].name
-                    say(if (SyncService.running) "Gilt ab dem nächsten Start." else "Bereit.")
+                    say(getString(if (SyncService.running) R.string.next_start else R.string.ready))
                     start.requestFocus()
                 }.show()
         }

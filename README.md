@@ -1,19 +1,18 @@
-![Lichtsync](docs/banner.svg)
+![Lightsync](docs/banner.svg)
 
-**Lichtsync mirrors the colors of your TV picture on your Philips Hue lights in real time.**
+**Lightsync mirrors the colors of your TV picture on your Philips Hue lights in real time.**
 Built for the Nvidia Shield and apps such as Stremio and SmartTube, with no HDMI sync box and no cloud.
 
 > **Early version:** Tested in the Android TV emulator with a simulated bridge. If you try it on real hardware, please open an issue and share how it went.
 
 ![App screen](docs/screenshot.png)
 
-*The app interface is currently in German only.*
-
 ## Features
 - Each light follows the part of the picture that matches its position in your Hue entertainment area
 - Ignores black bars in movies and portrait videos
 - Brightness, response speed and color strength are adjustable with the remote
 - Pauses in standby and resumes on wake-up
+- Available in English and German, following the device language
 - Stays on your local network: no account, no tracking, no ads
 
 ## Requirements
@@ -22,13 +21,13 @@ Built for the Nvidia Shield and apps such as Stremio and SmartTube, with no HDMI
 - Color-capable Hue lights and an entertainment area, created in the Hue app under "Sync"
 
 ## Installation
-**[Download the latest APK](../../releases/latest/download/lichtsync.apk)**
+**[Download the latest APK](../../releases/latest/download/lightsync.apk)**
 
 Open the [Downloader](https://www.aftvnews.com/downloader/) app on your Shield, enter this address,
 allow installing unknown apps, and install:
 
 ```
-https://github.com/Backooo/Lightsync/releases/latest/download/lichtsync.apk
+https://github.com/Backooo/Lightsync/releases/latest/download/lightsync.apk
 ```
 
 <details>
@@ -36,31 +35,31 @@ https://github.com/Backooo/Lightsync/releases/latest/download/lichtsync.apk
 
 ```bash
 adb connect SHIELD-IP:5555
-adb install -r lichtsync.apk
+adb install -r lightsync.apk
 ```
 
 Optional, to stop Android from asking for screen capture permission on every start:
 
 ```bash
-adb shell appops set de.lichtsync.shield PROJECT_MEDIA allow
+adb shell appops set io.github.backooo.lightsync PROJECT_MEDIA allow
 ```
 
 To undo this, use `default` instead of `allow`.
 </details>
 
 ## Usage
-1. **Pair the bridge:** choose "Hue Bridge suchen und koppeln", press the button on the bridge, then choose "Koppeln".
-2. **Pick an area:** choose your TV's entertainment area under "Entertainment-Bereich".
-3. **Start syncing:** choose "Synchronisierung starten", confirm screen capture, then open Stremio or SmartTube.
+1. **Pair the bridge:** choose "Find and pair Hue Bridge", press the button on the bridge, then choose "Pair".
+2. **Pick an area:** choose your TV's entertainment area under "Entertainment area".
+3. **Start syncing:** choose "Start syncing", confirm screen capture, then open Stremio or SmartTube.
 
 ## Limitations and troubleshooting
 | Problem | Cause and fix |
 |---|---|
-| Lights stay dark in Netflix, Prime Video or Disney+ | These apps block screen capture. Lichtsync does not bypass that. |
-| Lights stay dark in Stremio or SmartTube | Turn off tunneled playback in that app. The Lichtsync main screen shows how many captured frames are black. |
+| Lights stay dark in Netflix, Prime Video or Disney+ | These apps block screen capture. Lightsync does not bypass that. |
+| Lights stay dark in Stremio or SmartTube | Turn off tunneled playback in that app. The Lightsync main screen shows how many captured frames are black. |
 | Dolby Vision stays black | This can happen with some streams. Choose an HDR10 or SDR stream. |
-| HDR colors look washed out | Set "Farben" to "HDR-Ausgleich". |
-| Content from the TV itself or other HDMI devices | Lichtsync only sees the picture of the device it runs on. |
+| HDR colors look washed out | Set "Colors" to "HDR compensation". |
+| Content from the TV itself or other HDMI devices | Lightsync only sees the picture of the device it runs on. |
 
 ## How it works
 ```mermaid

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Lightsync</string>
+    <string name="start">Start syncing</string>
+    <string name="stop">Stop syncing</string>
+    <string name="find_bridge">Find and pair Hue Bridge</string>
+    <string name="bridge_paired">Hue Bridge: %1$s (pair again)</string>
+    <string name="area">Entertainment area: %1$s</string>
+    <string name="area_none">choose</string>
+    <string name="brightness">Brightness: %1$d %%</string>
+    <string name="speed">Response: %1$s</string>
+    <string name="speed_calm">Calm</string>
+    <string name="speed_normal">Normal</string>
+    <string name="speed_fast">Fast</string>
+    <string name="color">Colors: %1$s</string>
+    <string name="color_natural">Natural</string>
+    <string name="color_vivid">Vivid</string>
+    <string name="color_hdr">HDR compensation</string>
+    <string name="status_stopped">Stopped</string>
+    <string name="status_connecting">Connecting…</string>
+    <string name="status_active">Active: %1$s</string>
+    <string name="status_paused">Paused (standby)</string>
+    <string name="status_retry">%1$s – trying again…</string>
+    <string name="status_external">Stopped by the Hue app or bridge</string>
+    <string name="status_capture_denied">Screen capture was not allowed</string>
+    <string name="status_capture_ended">Screen capture was ended by the system</string>
+    <string name="frames">Frames: %1$d, black: %2$d %%</string>
+    <string name="frames_black">The video picture cannot be read. Please turn off tunneled playback in Stremio or SmartTube.</string>
+    <string name="capture_needed">The app cannot read any colors without screen capture.</string>
+    <string name="error">Error: %1$s</string>
+    <string name="searching">Looking for a Hue Bridge on your network…</string>
+    <string name="not_found">No bridge found automatically.</string>
+    <string name="ip_title">Hue Bridge IP address</string>
+    <string name="ip_hint">e.g. 192.168.1.20</string>
+    <string name="next">Next</string>
+    <string name="cancel">Cancel</string>
+    <string name="bridge_found">Bridge: %1$s</string>
+    <string name="pair_title">Pair bridge %1$s</string>
+    <string name="pair_text">Press the round button on the Hue Bridge, then choose “Pair” within 30 seconds.</string>
+    <string name="pair">Pair</string>
+    <string name="other_ip">Other IP</string>
+    <string name="pairing">Pairing…</string>
+    <string name="loading_areas">Loading entertainment areas…</string>
+    <string name="no_areas">No entertainment area found. Please create one in the Hue app under “Sync”.</string>
+    <string name="choose_area">Choose an area</string>
+    <string name="area_item">%1$s (channels: %2$d)</string>
+    <string name="next_start">Applies from the next start.</string>
+    <string name="ready">Ready.</string>
+    <string name="notification">Lightsync is running</string>
+    <string name="err_button">Please press the round button on the bridge first.</string>
+    <string name="err_app_id">The bridge did not return an application ID</string>
+    <string name="err_area_gone">The entertainment area no longer exists</string>
+    <string name="err_denied">The bridge denied access. Please pair again.</string>
+    <string name="err_bridge">The bridge reported an error: %1$s</string>
+    <string name="err_lost">Connection to the bridge lost</string>
+</resources>

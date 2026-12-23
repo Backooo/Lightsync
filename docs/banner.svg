@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-label="Lichtsync">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-label="Lightsync">
 <defs>
 <radialGradient id="l"><stop offset="0" stop-color="#4C8DFF" stop-opacity=".75"/><stop offset="1" stop-color="#4C8DFF" stop-opacity="0"/></radialGradient>
 <radialGradient id="r"><stop offset="0" stop-color="#FF6B4A" stop-opacity=".75"/><stop offset="1" stop-color="#FF6B4A" stop-opacity="0"/></radialGradient>
@@ -8,6 +8,6 @@
 <ellipse cx="90" cy="180" rx="260" ry="230" fill="url(#l)"/><ellipse cx="570" cy="180" rx="260" ry="230" fill="url(#r)"/>
 <rect x="150" y="85" width="360" height="200" rx="10" fill="#0A0D10"/><rect x="160" y="95" width="340" height="180" rx="4" fill="url(#s)"/>
 <rect x="270" y="290" width="120" height="8" rx="4" fill="#0A0D10"/>
-<text x="700" y="180" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="76" font-weight="600" fill="#fff">Lichtsync</text>
+<text x="700" y="180" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="76" font-weight="600" fill="#fff">Lightsync</text>
 <text x="703" y="228" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="25" fill="#B8C4CE">Your TV picture on your Hue lights</text>
 </svg>

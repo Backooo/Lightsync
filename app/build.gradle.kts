@@ -5,10 +5,10 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 android {
-    namespace = "de.lichtsync.shield"
+    namespace = "io.github.backooo.lightsync"
     compileSdk = 34
     defaultConfig {
-        applicationId = "de.lichtsync.shield"
+        applicationId = "io.github.backooo.lightsync"
         minSdk = 29
         targetSdk = 34
         versionCode = 1

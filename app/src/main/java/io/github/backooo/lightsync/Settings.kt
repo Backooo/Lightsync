@@ -1,4 +1,4 @@
-package de.lichtsync.shield
+package io.github.backooo.lightsync
 
 import android.content.Context
 
@@ -18,14 +18,14 @@ class Settings(context: Context) {
     var color get() = p.getInt("color", 1); set(v) = p.edit().putInt("color", v).apply()
 
     fun applyTo(e: ColorEngine) {
-        e.brightness = BRIGHTNESS[brightness].second
+        e.brightness = BRIGHTNESS[brightness] / 100f
         e.smoothing = SPEED[speed].second
         e.saturation = COLOR[color].second
     }
 
     companion object {
-        val BRIGHTNESS = listOf("25 %" to .25f, "50 %" to .5f, "75 %" to .75f, "100 %" to 1f)
-        val SPEED = listOf("Ruhig" to .45f, "Normal" to .15f, "Schnell" to .05f)
-        val COLOR = listOf("Natürlich" to 1f, "Kräftig" to 1.3f, "HDR-Ausgleich" to 1.8f)
+        val BRIGHTNESS = listOf(25, 50, 75, 100)   // percent
+        val SPEED = listOf(R.string.speed_calm to .45f, R.string.speed_normal to .15f, R.string.speed_fast to .05f)
+        val COLOR = listOf(R.string.color_natural to 1f, R.string.color_vivid to 1.3f, R.string.color_hdr to 1.8f)
     }
 }

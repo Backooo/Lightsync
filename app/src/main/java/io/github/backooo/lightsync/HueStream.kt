@@ -1,4 +1,4 @@
-package de.lichtsync.shield
+package io.github.backooo.lightsync
 
 import org.bouncycastle.tls.BasicTlsPSKIdentity
 import org.bouncycastle.tls.CipherSuite

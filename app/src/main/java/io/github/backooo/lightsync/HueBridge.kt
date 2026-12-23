@@ -1,5 +1,6 @@
-package de.lichtsync.shield
+package io.github.backooo.lightsync
 
+import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
@@ -12,7 +13,10 @@ import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
 import javax.net.ssl.X509TrustManager
 
-class HueException(message: String) : IOException(message)
+/** Carries a string resource, so the message can be shown in the device language. */
+class HueException(val text: Int, private val detail: String = "") : IOException(detail) {
+    fun describe(context: Context): String = context.getString(text, detail)
+}
 data class Pairing(val appKey: String, val clientKey: String)
 data class Area(val id: String, val name: String, val active: Boolean, val channels: List<Channel>)
 
@@ -32,28 +36,28 @@ class HueBridge(private val host: String, private val appKey: String? = null, fi
                 val fp = MessageDigest.getInstance("SHA-256").digest(c[0].encoded).joinToString("") { "%02x".format(it) }
                 val known = this@HueBridge.fingerprint
                 if (known == null) this@HueBridge.fingerprint = fp
-                else if (known != fp) throw CertificateException("Zertifikat der Bridge hat sich geändert")
+                else if (known != fp) throw CertificateException("The certificate of the bridge has changed")
             }
         }), SecureRandom())
     }.socketFactory
 
     fun pair(): Pairing {
-        val body = JSONObject().put("devicetype", "lichtsync#shield").put("generateclientkey", true)
+        val body = JSONObject().put("devicetype", "lightsync#shield").put("generateclientkey", true)
         val first = JSONArray(call("POST", "/api", body).first).getJSONObject(0)
         first.optJSONObject("error")?.let {
-            throw HueException(if (it.optInt("type") == 101) "Bitte erst die runde Taste auf der Bridge drücken."
-            else it.optString("description"))
+            throw if (it.optInt("type") == 101) HueException(R.string.err_button)
+            else HueException(R.string.err_bridge, it.optString("description"))
         }
         val ok = first.getJSONObject("success")
         return Pairing(ok.getString("username"), ok.getString("clientkey"))
     }
 
     /** Used as the identity for the encrypted light stream. */
-    fun applicationId(): String = call("GET", "/auth/v1").second ?: throw HueException("Bridge liefert keine Anwendungs-ID")
+    fun applicationId(): String = call("GET", "/auth/v1").second ?: throw HueException(R.string.err_app_id)
 
     fun areas(): List<Area> = parseAreas(call("GET", AREAS).first)
     fun area(id: String): Area = parseAreas(call("GET", "$AREAS/$id").first).firstOrNull()
-        ?: throw HueException("Der Entertainment-Bereich existiert nicht mehr")
+        ?: throw HueException(R.string.err_area_gone)
 
     fun setStreaming(areaId: String, on: Boolean) {
         call("PUT", "$AREAS/$areaId", JSONObject().put("action", if (on) "start" else "stop"))
@@ -75,10 +79,10 @@ class HueBridge(private val host: String, private val appKey: String? = null, fi
             }
             val code = c.responseCode
             val text = (if (code < 400) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
-            if (code == 401 || code == 403) throw HueException("Bridge verweigert den Zugriff. Bitte neu koppeln.")
+            if (code == 401 || code == 403) throw HueException(R.string.err_denied)
             if (code >= 400) {
                 val why = runCatching { JSONObject(text).getJSONArray("errors").getJSONObject(0).getString("description") }.getOrNull()
-                throw HueException("Bridge meldet Fehler $code${why?.let { ": $it" } ?: ""}")
+                throw HueException(R.string.err_bridge, "$code${why?.let { ": $it" } ?: ""}")
             }
             return text to c.getHeaderField("hue-application-id")
         } finally {

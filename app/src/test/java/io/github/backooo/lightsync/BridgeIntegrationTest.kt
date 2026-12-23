@@ -1,4 +1,4 @@
-package de.lichtsync.shield
+package io.github.backooo.lightsync
 
 import org.junit.Assert.*
 import org.junit.Test
@@ -19,7 +19,7 @@ class BridgeIntegrationTest {
             assertEquals("ready", proc.inputStream.bufferedReader().readLine())
             val host = "127.0.0.1:$http"
             val fresh = HueBridge(host)
-            assertTrue(assertThrows(HueException::class.java) { fresh.pair() }.message!!.contains("Taste"))
+            assertEquals(R.string.err_button, assertThrows(HueException::class.java) { fresh.pair() }.text)
             val pairing = fresh.pair()
             val bridge = HueBridge(host, pairing.appKey, fresh.fingerprint)
             val area = bridge.areas().single()
@@ -36,8 +36,8 @@ class BridgeIntegrationTest {
             assertEquals(File(dir, "dtls.log").readText(), 50 * packet.size, got.size)
             assertArrayEquals(packet, got.copyOf(packet.size))
 
-            assertThrows(java.io.IOException::class.java) { HueBridge(host, pairing.appKey, "falsch").areas() }
-            assertThrows(HueException::class.java) { HueBridge(host, "falsch", fresh.fingerprint).areas() }
+            assertThrows(java.io.IOException::class.java) { HueBridge(host, pairing.appKey, "wrong").areas() }
+            assertThrows(HueException::class.java) { HueBridge(host, "wrong", fresh.fingerprint).areas() }
             bridge.setStreaming(area.id, false)
             assertFalse(bridge.area(area.id).active)
         } finally {

@@ -1,4 +1,4 @@
-package de.lichtsync.shield
+package io.github.backooo.lightsync
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -56,14 +56,14 @@ class SyncService : Service() {
         startForeground(1, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
         @Suppress("DEPRECATION") val data = intent?.getParcelableExtra<Intent>(DATA)
         val p = data?.let { getSystemService(MediaProjectionManager::class.java).getMediaProjection(intent.getIntExtra(CODE, 0), it) }
-        if (p == null) { finish("Bildschirmaufnahme wurde nicht erlaubt"); return START_NOT_STICKY }
+        if (p == null) { finish(getString(R.string.status_capture_denied)); return START_NOT_STICKY }
         projection = p
         p.registerCallback(object : MediaProjection.Callback() {
-            override fun onStop() { if (alive) finish("Bildschirmaufnahme wurde vom System beendet") }
+            override fun onStop() { if (alive) finish(getString(R.string.status_capture_ended)) }
         }, main)
         running = true
         framesSeen = 0; framesBlack = 0
-        report("Verbinde …")
+        report(getString(R.string.status_connecting))
         startCapture(p)
         worker = Thread(::stream, "hue-stream").apply { start() }
         return START_NOT_STICKY
@@ -81,7 +81,7 @@ class SyncService : Service() {
             } finally { image.close() }
         }, Handler(captureThread.looper))
         reader = r
-        display = p.createVirtualDisplay("lichtsync", W, H, 160,
+        display = p.createVirtualDisplay("lightsync", W, H, 160,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, r.surface, null, null)
     }
 
@@ -95,11 +95,11 @@ class SyncService : Service() {
                 failures = 0
             } catch (e: Exception) {
                 if (!alive) return
-                Log.w(TAG, "Verbindung unterbrochen", e)
-                val why = e.message ?: e.javaClass.simpleName
+                Log.w(TAG, "Connection interrupted", e)
+                val why = (e as? HueException)?.describe(this) ?: e.message ?: e.javaClass.simpleName
                 if (System.nanoTime() - began > 60_000_000_000L) failures = 0   // was stable, start counting again
                 if (++failures >= 10) { finish(why); return }
-                report("$why – neuer Versuch …")
+                report(getString(R.string.status_retry, why))
                 pause(minOf(1000L * failures, 10000L))
             }
         }
@@ -117,7 +117,7 @@ class SyncService : Service() {
         var watchdog: Thread? = null
         try {
             HueStream(host, bridge.applicationId(), settings.clientKey!!).use { s ->
-                report("Aktiv: ${area.name}")
+                report(getString(R.string.status_active, area.name))
                 // UDP does not report a lost connection, so a separate thread polls the state.
                 var state = 0   // 1 = stopped externally, 2 = network was lost
                 val lock = Any()
@@ -135,8 +135,8 @@ class SyncService : Service() {
                 var last = System.nanoTime()
                 while (alive && screenOn) {
                     when (synchronized(lock) { state }) {
-                        1 -> { finish("Von der Hue App oder Bridge beendet"); return }
-                        2 -> throw HueException("Verbindung zur Bridge verloren")
+                        1 -> { finish(getString(R.string.status_external)); return }
+                        2 -> throw HueException(R.string.err_lost)
                     }
                     val now = System.nanoTime()
                     s.send(HuePacket.build(areaId, ids, e.step((now - last) / 1e9f)))
@@ -149,7 +149,7 @@ class SyncService : Service() {
             Thread.interrupted()
             runCatching { bridge.setStreaming(areaId, false) }
         }
-        if (alive) report("Pausiert (Standby)")
+        if (alive) report(getString(R.string.status_paused))
     }
 
     private fun pause(ms: Long) { try { Thread.sleep(ms) } catch (_: InterruptedException) { } }
@@ -159,7 +159,7 @@ class SyncService : Service() {
     private fun report(text: String) { status = text }
 
     override fun onDestroy() {
-        if (alive) report("Gestoppt")
+        if (alive) report(getString(R.string.status_stopped))
         alive = false
         running = false
         worker?.interrupt()
@@ -173,21 +173,21 @@ class SyncService : Service() {
 
     private fun notification(): Notification {
         getSystemService(NotificationManager::class.java)
-            .createNotificationChannel(NotificationChannel("sync", "Lichtsync", NotificationManager.IMPORTANCE_LOW))
-        return Notification.Builder(this, "sync").setSmallIcon(R.drawable.icon).setContentTitle("Lichtsync läuft")
+            .createNotificationChannel(NotificationChannel("sync", getString(R.string.app_name), NotificationManager.IMPORTANCE_LOW))
+        return Notification.Builder(this, "sync").setSmallIcon(R.drawable.icon).setContentTitle(getString(R.string.notification))
             .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
             .setOngoing(true).build()
     }
 
     companion object {
-        private const val TAG = "Lichtsync"
+        private const val TAG = "Lightsync"
         private const val W = 160
         private const val H = 90
         const val UPDATE = "update"
         const val CODE = "code"
         const val DATA = "data"
         @Volatile var running = false; private set
-        @Volatile var status = "Gestoppt"; private set
+        @Volatile var status: String? = null; private set
         @Volatile var framesSeen = 0; private set
         @Volatile var framesBlack = 0; private set
     }

@@ -1,4 +1,4 @@
-package de.lichtsync.shield
+package io.github.backooo.lightsync
 
 import java.nio.ByteBuffer
 import kotlin.math.abs

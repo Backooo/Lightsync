@@ -1,4 +1,4 @@
-package de.lichtsync.shield
+package io.github.backooo.lightsync
 
 import java.nio.ByteBuffer
 
@@ -7,7 +7,7 @@ object HuePacket {
     /** [rgb] holds three values from 0 to 1 per channel. */
     fun build(areaId: String, channelIds: IntArray, rgb: FloatArray): ByteArray {
         val id = areaId.toByteArray(Charsets.US_ASCII)
-        require(id.size == 36) { "Ungültige Bereichs-ID" }
+        require(id.size == 36) { "Invalid area ID" }
         require(channelIds.size <= 20 && rgb.size == channelIds.size * 3)
         val b = ByteBuffer.allocate(52 + 7 * channelIds.size)
         b.put("HueStream".toByteArray(Charsets.US_ASCII))
