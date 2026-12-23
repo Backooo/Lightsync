@@ -22,7 +22,6 @@ Pair the bridge, select an entertainment area, start syncing.
 
 - No DRM-protected content
 - No tunneled playback
-- Tested in the emulator only
 
 ## Build
 
