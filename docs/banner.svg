@@ -9,5 +9,5 @@
 <rect x="150" y="85" width="360" height="200" rx="10" fill="#0A0D10"/><rect x="160" y="95" width="340" height="180" rx="4" fill="url(#s)"/>
 <rect x="270" y="290" width="120" height="8" rx="4" fill="#0A0D10"/>
 <text x="700" y="180" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="76" font-weight="600" fill="#fff">Lightsync</text>
-<text x="703" y="228" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="25" fill="#B8C4CE">Your TV picture on your Hue lights</text>
+<text x="703" y="228" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="25" fill="#B8C4CE">Hue sync for Nvidia Shield</text>
 </svg>
