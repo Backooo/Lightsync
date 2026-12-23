@@ -7,7 +7,7 @@
     <string name="bridge_paired">Hue Bridge: %1$s (pair again)</string>
     <string name="area">Entertainment area: %1$s</string>
     <string name="area_none">choose</string>
-    <string name="brightness">Brightness: %1$d %%</string>
+    <string name="brightness">Brightness: %1$d%%</string>
     <string name="speed">Response: %1$s</string>
     <string name="speed_calm">Calm</string>
     <string name="speed_normal">Normal</string>
@@ -24,8 +24,8 @@
     <string name="status_external">Stopped by the Hue app or bridge</string>
     <string name="status_capture_denied">Screen capture was not allowed</string>
     <string name="status_capture_ended">Screen capture was ended by the system</string>
-    <string name="frames">Frames: %1$d, black: %2$d %%</string>
-    <string name="frames_black">The video picture cannot be read. Please turn off tunneled playback in Stremio or SmartTube.</string>
+    <string name="frames">Frames: %1$d, black: %2$d%%</string>
+    <string name="frames_black">The video image cannot be read. Please turn off tunneled playback in Stremio or SmartTube.</string>
     <string name="capture_needed">The app cannot read any colors without screen capture.</string>
     <string name="error">Error: %1$s</string>
     <string name="searching">Looking for a Hue Bridge on your network…</string>
@@ -44,7 +44,7 @@
     <string name="no_areas">No entertainment area found. Please create one in the Hue app under “Sync”.</string>
     <string name="choose_area">Choose an area</string>
     <string name="area_item">%1$s (channels: %2$d)</string>
-    <string name="next_start">Applies from the next start.</string>
+    <string name="next_start">Takes effect the next time syncing starts.</string>
     <string name="ready">Ready.</string>
     <string name="notification">Lightsync is running</string>
     <string name="err_button">Please press the round button on the bridge first.</string>
