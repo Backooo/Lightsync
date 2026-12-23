@@ -22,7 +22,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.util.Log
 
-/** Liest den Bildschirm aus und streamt die Farben zur Bridge, während andere Apps im Vordergrund sind. */
+/** Captures the screen and streams its colors to the bridge while other apps are in the foreground. */
 class SyncService : Service() {
     private lateinit var settings: Settings
     private val main = Handler(Looper.getMainLooper())
@@ -97,7 +97,7 @@ class SyncService : Service() {
                 if (!alive) return
                 Log.w(TAG, "Verbindung unterbrochen", e)
                 val why = e.message ?: e.javaClass.simpleName
-                if (System.nanoTime() - began > 60_000_000_000L) failures = 0   // lief stabil, neu zählen
+                if (System.nanoTime() - began > 60_000_000_000L) failures = 0   // was stable, start counting again
                 if (++failures >= 10) { finish(why); return }
                 report("$why – neuer Versuch …")
                 pause(minOf(1000L * failures, 10000L))
@@ -105,7 +105,7 @@ class SyncService : Service() {
         }
     }
 
-    /** Eine Verbindung; endet normal bei Standby oder Stopp, sonst mit Ausnahme. */
+    /** A single connection; returns on standby or stop, throws otherwise. */
     private fun session() {
         val host = settings.host!!
         val areaId = settings.areaId!!
@@ -118,8 +118,8 @@ class SyncService : Service() {
         try {
             HueStream(host, bridge.applicationId(), settings.clientKey!!).use { s ->
                 report("Aktiv: ${area.name}")
-                // UDP meldet keinen Abbruch, deshalb fragt ein eigener Thread den Zustand ab.
-                var state = 0   // 1 = extern beendet, 2 = Netz war weg
+                // UDP does not report a lost connection, so a separate thread polls the state.
+                var state = 0   // 1 = stopped externally, 2 = network was lost
                 val lock = Any()
                 watchdog = Thread {
                     var lost = false

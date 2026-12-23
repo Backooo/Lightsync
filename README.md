@@ -1,97 +1,97 @@
 ![Lichtsync](docs/banner.svg)
 
-**Lichtsync überträgt die Farben deines Fernsehbilds in Echtzeit auf deine Philips-Hue-Lampen.**
-Gedacht für die Nvidia Shield und Apps wie Stremio und SmartTube, ohne HDMI Sync Box und ohne Cloud.
+**Lichtsync mirrors the colors of your TV picture on your Philips Hue lights in real time.**
+Built for the Nvidia Shield and apps such as Stremio and SmartTube, with no HDMI sync box and no cloud.
 
-*English: Lichtsync syncs Philips Hue lights with the screen of an Nvidia Shield. It runs entirely on your local network. The app is currently in German only.*
+> **Early version:** Tested in the Android TV emulator with a simulated bridge. If you try it on real hardware, please open an issue and share how it went.
 
-> **Früher Stand:** Getestet im Android-TV-Emulator mit einer simulierten Bridge. Erfahrungen mit echter Hardware sind als Issue willkommen.
+![App screen](docs/screenshot.png)
 
-![Oberfläche der App](docs/screenshot.png)
+*The app interface is currently in German only.*
 
-## Funktionen
-- Jede Lampe folgt dem Bildbereich, der zu ihrer Position im Hue-Bereich passt
-- Schwarze Balken bei Kinofilmen und Hochkant-Videos werden ignoriert
-- Helligkeit, Reaktion und Farbstärke per Fernbedienung einstellbar
-- Pausiert im Standby und läuft beim Aufwachen weiter
-- Bleibt im Heimnetz: kein Konto, kein Tracking, keine Werbung
+## Features
+- Each light follows the part of the picture that matches its position in your Hue entertainment area
+- Ignores black bars in movies and portrait videos
+- Brightness, response speed and color strength are adjustable with the remote
+- Pauses in standby and resumes on wake-up
+- Stays on your local network: no account, no tracking, no ads
 
-## Voraussetzungen
-- Nvidia Shield mit Android 10 oder neuer (andere Android-TV-Geräte sind ungetestet)
-- Quadratische Hue Bridge (v2 oder Pro). Die alte runde Bridge kann kein Entertainment-Streaming.
-- Farbfähige Hue-Lampen und ein Entertainment-Bereich, angelegt in der Hue App unter „Sync“
+## Requirements
+- Nvidia Shield with Android 10 or later (other Android TV devices are untested)
+- Square Hue Bridge (v2 or Pro). The old round bridge does not support entertainment streaming.
+- Color-capable Hue lights and an entertainment area, created in the Hue app under "Sync"
 
 ## Installation
-**[Neueste APK herunterladen](../../releases/latest/download/lichtsync.apk)**
+**[Download the latest APK](../../releases/latest/download/lichtsync.apk)**
 
-In der App [Downloader](https://www.aftvnews.com/downloader/) auf der Shield diese Adresse eingeben,
-die Installation unbekannter Apps erlauben und installieren:
+Open the [Downloader](https://www.aftvnews.com/downloader/) app on your Shield, enter this address,
+allow installing unknown apps, and install:
 
 ```
 https://github.com/Backooo/Lightsync/releases/latest/download/lichtsync.apk
 ```
 
 <details>
-<summary>Alternativ per ADB</summary>
+<summary>Using ADB instead</summary>
 
 ```bash
-adb connect IP-DER-SHIELD:5555
+adb connect SHIELD-IP:5555
 adb install -r lichtsync.apk
 ```
 
-Optional, damit Android nicht bei jedem Start nach der Bildschirmaufnahme fragt:
+Optional, to stop Android from asking for screen capture permission on every start:
 
 ```bash
 adb shell appops set de.lichtsync.shield PROJECT_MEDIA allow
 ```
 
-Rückgängig machst du das mit `default` statt `allow`.
+To undo this, use `default` instead of `allow`.
 </details>
 
-## Benutzung
-1. **Bridge koppeln:** Suche starten, die Taste auf der Bridge drücken, „Koppeln“ wählen.
-2. **Bereich auswählen:** den Entertainment-Bereich deines Fernsehers.
-3. **Synchronisierung starten**, die Bildschirmaufnahme bestätigen und Stremio oder SmartTube öffnen.
+## Usage
+1. **Pair the bridge:** choose "Hue Bridge suchen und koppeln", press the button on the bridge, then choose "Koppeln".
+2. **Pick an area:** choose your TV's entertainment area under "Entertainment-Bereich".
+3. **Start syncing:** choose "Synchronisierung starten", confirm screen capture, then open Stremio or SmartTube.
 
-## Was nicht geht
-| Problem | Ursache und Abhilfe |
+## Limitations and troubleshooting
+| Problem | Cause and fix |
 |---|---|
-| Lampen bleiben bei Netflix, Prime Video oder Disney+ dunkel | Diese Apps sperren die Bildschirmaufnahme. Lichtsync umgeht das nicht. |
-| Lampen bleiben in Stremio oder SmartTube dunkel | „Tunneled Playback“ in der App ausschalten. Die Startseite von Lichtsync zeigt, wie viele Bilder schwarz ankommen. |
-| Dolby Vision bleibt schwarz | Kann je nach Stream vorkommen. Einen HDR10- oder SDR-Stream wählen. |
-| HDR-Farben wirken blass | „Farben“ auf „HDR-Ausgleich“ stellen. |
-| Inhalte vom Fernseher selbst oder von anderen HDMI-Geräten | Lichtsync sieht nur das Bild des Geräts, auf dem es läuft. |
+| Lights stay dark in Netflix, Prime Video or Disney+ | These apps block screen capture. Lichtsync does not bypass that. |
+| Lights stay dark in Stremio or SmartTube | Turn off tunneled playback in that app. The Lichtsync main screen shows how many captured frames are black. |
+| Dolby Vision stays black | This can happen with some streams. Choose an HDR10 or SDR stream. |
+| HDR colors look washed out | Set "Farben" to "HDR-Ausgleich". |
+| Content from the TV itself or other HDMI devices | Lichtsync only sees the picture of the device it runs on. |
 
-## So funktioniert es
+## How it works
 ```mermaid
 flowchart LR
-    A[Bildschirm<br/>160 × 90] --> B[Balken erkennen,<br/>Zonenfarben berechnen]
-    B --> C[Glätten]
-    C -->|DTLS, 50 Pakete/s| D[Hue Bridge]
-    D --> E[Lampen]
+    A[Screen<br/>160 × 90] --> B[Detect black bars,<br/>compute zone colors]
+    B --> C[Smooth]
+    C -->|DTLS, 50 packets/s| D[Hue Bridge]
+    D --> E[Lights]
 ```
 
-| Datei | Aufgabe |
+| File | Purpose |
 |---|---|
-| `SyncService.kt` | Bildschirm auslesen, Verbindung halten, Farben senden |
-| `ColorEngine.kt` | Schwarze Balken, Zonenfarben, Glättung |
-| `HueBridge.kt` | Koppeln, Bereiche lesen, Stream starten und stoppen |
-| `HueStream.kt`, `HuePacket.kt` | Verschlüsselte Verbindung und Paketformat |
-| `MainActivity.kt` | Bedienung per Fernbedienung |
+| `SyncService.kt` | Captures the screen, keeps the connection alive, sends colors |
+| `ColorEngine.kt` | Black bars, zone colors, smoothing |
+| `HueBridge.kt` | Pairing, reading areas, starting and stopping the stream |
+| `HueStream.kt`, `HuePacket.kt` | Encrypted connection and packet format |
+| `MainActivity.kt` | Remote-friendly user interface |
 
-Das Zertifikat der Bridge wird beim Koppeln gespeichert. Danach akzeptiert die App nur noch genau dieses.
+The bridge's certificate is stored during pairing. After that, the app accepts only that exact certificate.
 
-## Selbst bauen
-Benötigt JDK 17 oder neuer und das Android SDK 34, für die Tests außerdem `python3` und `openssl`.
+## Building
+Requires JDK 17 or later and Android SDK 34. The tests also need `python3` and `openssl`.
 
 ```bash
 ./gradlew testDebugUnitTest assembleDebug
 ```
 
-`tools/fake_bridge.py` simuliert eine Hue Bridge, sodass sich ohne Hardware entwickeln lässt.
+`tools/fake_bridge.py` simulates a Hue Bridge, so you can develop without any hardware.
 
-## Lizenz
-[MIT](LICENSE). Verwendet [Bouncy Castle](https://www.bouncycastle.org/) für DTLS.
+## License
+[MIT](LICENSE). Uses [Bouncy Castle](https://www.bouncycastle.org/) for DTLS.
 
-Dies ist ein inoffizielles Projekt ohne Verbindung zu Signify, Philips Hue, NVIDIA, Stremio oder SmartTube.
-Alle Marken gehören ihren jeweiligen Inhabern.
+This is an unofficial project, not affiliated with Signify, Philips Hue, NVIDIA, Stremio or SmartTube.
+All trademarks belong to their respective owners.

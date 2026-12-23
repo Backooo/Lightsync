@@ -17,8 +17,8 @@ data class Pairing(val appKey: String, val clientKey: String)
 data class Area(val id: String, val name: String, val active: Boolean, val channels: List<Channel>)
 
 /**
- * REST-Zugriff auf die Bridge. Deren Zertifikat ist nicht öffentlich signiert. Deshalb wird es beim
- * Koppeln gespeichert ([fingerprint]) und danach nur noch genau dieses Zertifikat akzeptiert.
+ * REST access to the bridge. Its certificate is not publicly signed, so it is stored
+ * during pairing ([fingerprint]), and only that exact certificate is accepted afterwards.
  */
 class HueBridge(private val host: String, private val appKey: String? = null, fingerprint: String? = null) {
     var fingerprint: String? = fingerprint
@@ -48,7 +48,7 @@ class HueBridge(private val host: String, private val appKey: String? = null, fi
         return Pairing(ok.getString("username"), ok.getString("clientkey"))
     }
 
-    /** Wird als Identität für den verschlüsselten Lichtstrom gebraucht. */
+    /** Used as the identity for the encrypted light stream. */
     fun applicationId(): String = call("GET", "/auth/v1").second ?: throw HueException("Bridge liefert keine Anwendungs-ID")
 
     fun areas(): List<Area> = parseAreas(call("GET", AREAS).first)
@@ -63,7 +63,7 @@ class HueBridge(private val host: String, private val appKey: String? = null, fi
         val c = URL("https://$host$path").openConnection() as HttpsURLConnection
         try {
             c.sslSocketFactory = sockets
-            c.setHostnameVerifier { _, _ -> true }   // geprüft wird stattdessen der Fingerabdruck
+            c.setHostnameVerifier { _, _ -> true }   // the fingerprint is checked instead
             c.requestMethod = method
             c.connectTimeout = 4000
             c.readTimeout = 4000

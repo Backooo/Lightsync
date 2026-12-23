@@ -6,7 +6,7 @@ import java.io.File
 import java.net.ServerSocket
 import java.nio.file.Files
 
-/** Kompletter Ablauf gegen tools/fake_bridge.py; der DTLS-Server ist dort OpenSSL. Braucht python3 und openssl. */
+/** Full flow against tools/fake_bridge.py, whose DTLS server is OpenSSL. Needs python3 and openssl. */
 class BridgeIntegrationTest {
     private fun freePort() = ServerSocket(0).use { it.localPort }
 

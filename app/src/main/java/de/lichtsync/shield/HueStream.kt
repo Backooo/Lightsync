@@ -13,7 +13,7 @@ import java.net.DatagramSocket
 import java.net.InetAddress
 import java.security.SecureRandom
 
-/** Verschlüsselter Lichtstrom zur Bridge (DTLS 1.2 mit PSK, UDP 2100). */
+/** Encrypted light stream to the bridge (DTLS 1.2 with PSK, UDP 2100). */
 class HueStream(host: String, identity: String, clientKeyHex: String, port: Int = 2100) : Closeable {
     private val socket = DatagramSocket()
     private val dtls: DTLSTransport

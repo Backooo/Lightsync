@@ -2,9 +2,9 @@ package de.lichtsync.shield
 
 import java.nio.ByteBuffer
 
-/** HueStream v2: 16 Byte Kopf, 36 Byte Bereichs-ID, dann 7 Byte je Kanal (Big Endian). */
+/** HueStream v2: 16-byte header, 36-byte area ID, then 7 bytes per channel (big endian). */
 object HuePacket {
-    /** [rgb] enthält je Kanal drei Werte von 0 bis 1. */
+    /** [rgb] holds three values from 0 to 1 per channel. */
     fun build(areaId: String, channelIds: IntArray, rgb: FloatArray): ByteArray {
         val id = areaId.toByteArray(Charsets.US_ASCII)
         require(id.size == 36) { "Ungültige Bereichs-ID" }
@@ -12,10 +12,10 @@ object HuePacket {
         val b = ByteBuffer.allocate(52 + 7 * channelIds.size)
         b.put("HueStream".toByteArray(Charsets.US_ASCII))
         b.put(2).put(0)          // Version 2.0
-        b.put(0)                 // Sequenz, wird von der Bridge ignoriert
-        b.put(0).put(0)          // reserviert
-        b.put(0)                 // Farbraum RGB
-        b.put(0)                 // reserviert
+        b.put(0)                 // sequence, ignored by the bridge
+        b.put(0).put(0)          // reserved
+        b.put(0)                 // color space RGB
+        b.put(0)                 // reserved
         b.put(id)
         for (c in channelIds.indices) {
             b.put(channelIds[c].toByte())

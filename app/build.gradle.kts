@@ -14,7 +14,7 @@ android {
         versionCode = 1
         versionName = "1.0"
     }
-    // Der private Schlüssel liegt nicht im Repo. Ohne keystore.properties bleibt der Release-Build unsigniert.
+    // The private key is not in the repo. Without keystore.properties the release build stays unsigned.
     val keyFile = rootProject.file("keystore.properties")
     if (keyFile.exists()) {
         val key = Properties().apply { keyFile.inputStream().use { load(it) } }
@@ -31,7 +31,7 @@ android {
     packaging.resources.excludes += setOf("META-INF/versions/**", "META-INF/*.md", "META-INF/LICENSE*")
 }
 dependencies {
-    implementation("org.bouncycastle:bctls-jdk18on:1.80") // DTLS-PSK, fehlt in Android selbst
+    implementation("org.bouncycastle:bctls-jdk18on:1.80") // DTLS-PSK, not available in Android itself
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }

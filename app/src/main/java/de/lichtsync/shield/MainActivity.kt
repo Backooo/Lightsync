@@ -104,14 +104,14 @@ class MainActivity : Activity() {
         }
     }
 
-    @Deprecated("Ohne AndroidX der direkte Weg")
+    @Deprecated("The direct route without AndroidX")
     override fun onActivityResult(request: Int, result: Int, data: Intent?) {
         if (request != 1) return
         if (result != RESULT_OK || data == null) { say("Ohne Bildschirmaufnahme kann die App keine Farben lesen."); return }
         startForegroundService(Intent(this, SyncService::class.java).putExtra(SyncService.CODE, result).putExtra(SyncService.DATA, data))
     }
 
-    /** Hintergrundarbeit mit Fehleranzeige; [done] läuft wieder auf dem UI-Thread. */
+    /** Runs work in the background and shows errors; [done] runs on the UI thread. */
     private fun <T> load(text: String, work: () -> T, done: (T) -> Unit) {
         say(text)
         thread {

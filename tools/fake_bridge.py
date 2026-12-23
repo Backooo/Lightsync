@@ -1,5 +1,5 @@
-"""Simulierte Hue Bridge für Tests: HTTPS-API und DTLS-Empfang über openssl.
-Aufruf: fake_bridge.py HTTPS_PORT DTLS_PORT ARBEITSORDNER. Der erste Kopplungsversuch scheitert wie ohne Tastendruck."""
+"""Simulated Hue Bridge for tests: HTTPS API, with DTLS received through openssl.
+Usage: fake_bridge.py HTTPS_PORT DTLS_PORT WORK_DIR. The first pairing attempt fails, as if the button had not been pressed."""
 import atexit, json, signal, ssl, subprocess, sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 port, dport, d = int(sys.argv[1]), sys.argv[2], sys.argv[3]

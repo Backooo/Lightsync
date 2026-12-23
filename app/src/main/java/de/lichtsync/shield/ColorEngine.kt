@@ -7,26 +7,26 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 
-/** Position laut Hue-Bereich: x links/rechts, y hinten/vorne, z unten/oben, jeweils -1 bis 1. */
+/** Position in the Hue area: x left/right, y back/front, z bottom/top, each from -1 to 1. */
 data class Channel(val id: Int, val x: Float, val y: Float, val z: Float)
 
-/** Rechnet Bildschirmbilder in geglättete Lampenfarben um. Unabhängig von Android. */
+/** Turns screen frames into smoothed light colors. Independent of Android. */
 class ColorEngine(private val channels: List<Channel>) {
     @Volatile var brightness = 1f
     @Volatile var saturation = 1.3f
-    @Volatile var smoothing = 0.15f      // Zeitkonstante in Sekunden
+    @Volatile var smoothing = 0.15f      // time constant in seconds
 
     @Volatile private var target = FloatArray(channels.size * 3)
     private val current = FloatArray(channels.size * 3)
 
-    // Schwarze Balken in Pixeln; werden erst übernommen, wenn sie einige Bilder stabil sind.
+    // Black bars in pixels; applied only after staying stable for a few frames.
     private var barX = 0
     private var barY = 0
     private var candX = 0
     private var candY = 0
     private var stable = 0
 
-    /** Verarbeitet ein RGBA-Bild. Rückgabe: true, wenn das Bild komplett schwarz ist. */
+    /** Processes an RGBA frame. Returns true if the frame is entirely black. */
     fun frame(buf: ByteBuffer, width: Int, height: Int, rowStride: Int, pixelStride: Int): Boolean {
         val rowLit = BooleanArray(height)
         val colLit = BooleanArray(width)
@@ -46,7 +46,7 @@ class ColorEngine(private val channels: List<Channel>) {
         val h = height - 2 * barY
         val out = FloatArray(channels.size * 3)
         for ((i, c) in channels.withIndex()) {
-            // Lampen hinten im Raum bekommen einen größeren, ruhigeren Ausschnitt.
+            // Lights at the back of the room get a larger, calmer section.
             val far = (1f - c.y) / 2f
             val halfW = 0.15f + 0.25f * far
             val halfH = 0.30f + 0.20f * far
@@ -60,7 +60,7 @@ class ColorEngine(private val channels: List<Channel>) {
         return black
     }
 
-    /** Nähert die aktuellen Farben dem letzten Bild an und liefert sie sendefertig. */
+    /** Moves the current colors towards the latest frame and returns them ready to send. */
     fun step(dt: Float): FloatArray {
         val a = 1f - exp(-dt / smoothing)
         val t = target
@@ -80,7 +80,7 @@ class ColorEngine(private val channels: List<Channel>) {
         for (y in y0 until max(y1, y0 + 1)) for (x in x0 until max(x1, x0 + 1)) {
             val p = px[y * width + x]
             val pr = p shr 16 and 255; val pg = p shr 8 and 255; val pb = p and 255
-            // Kräftige Farben zählen mehr, sonst werden gemischte Szenen schnell grau.
+            // Vivid colors count more, otherwise mixed scenes quickly turn grey.
             val w = 0.3f + (max(pr, max(pg, pb)) - min(pr, min(pg, pb))) / 255f
             r += LINEAR[pr] * w; g += LINEAR[pg] * w; b += LINEAR[pb] * w; sum += w
         }
@@ -92,8 +92,8 @@ class ColorEngine(private val channels: List<Channel>) {
             val n = min(lit.indexOfFirst { it }, lit.size - 1 - lit.indexOfLast { it })
             return if (n > lit.size * limit) 0 else n
         }
-        val x = bar(cols, 0.36f)   // bis zu Hochkant-Videos
-        val y = bar(rows, 0.22f)   // bis zu sehr breiten Kinoformaten
+        val x = bar(cols, 0.36f)   // up to portrait videos
+        val y = bar(rows, 0.22f)   // up to very wide cinema formats
         if (abs(x - candX) <= 1 && abs(y - candY) <= 1) stable++ else { stable = 0; candX = x; candY = y }
         if (stable >= 10) { barX = candX; barY = candY }
     }

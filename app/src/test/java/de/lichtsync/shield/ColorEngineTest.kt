@@ -8,7 +8,7 @@ class ColorEngineTest {
     private val left = Channel(0, -1f, 1f, 0f)
     private val right = Channel(1, 1f, 1f, 0f)
 
-    /** Mit Zeilen-Padding wie bei echten ImageReader-Puffern. */
+    /** Includes row padding, like real ImageReader buffers. */
     private fun ColorEngine.feed(color: (Int, Int) -> Int): Boolean {
         val stride = 160 * 4 + 64
         val b = ByteBuffer.allocateDirect(stride * 90)
