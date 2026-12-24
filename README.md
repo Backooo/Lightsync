@@ -8,15 +8,13 @@ Lightsync syncs Philips Hue lights with the picture on an Android TV device. It 
 
 - Android TV 10 or newer, tested on an Nvidia Shield TV Pro with Android 11
 - Hue Bridge v2 or Pro
-- Philips Hue color lights in an entertainment area. Lights from other brands, such as IKEA TRÅDFRI, cannot join an entertainment area.
+- Philips Hue color lights in an entertainment area.
 
 ## Install
 
 1. Install the Downloader app from the Play Store on the TV.
-2. Enter the code **`8259195`**. It opens [this link](https://github.com/Backooo/Lightsync/releases/latest/download/lightsync.apk), which always points to the latest version.
+2. Enter the code **`8259195`**. and download the [apk](https://github.com/Backooo/Lightsync/releases/latest/download/lightsync.apk).
 3. Allow Downloader to install apps when Android asks, then install Lightsync.
-
-When a new version is released, an update button appears at the top of the app.
 
 ## Setup
 
@@ -44,14 +42,14 @@ Syncing keeps running in the background while another app plays the video. **Pla
 - The colors are smoothed and sent through the Hue Entertainment API as encrypted UDP (DTLS) on the local network.
 - When the screen turns off, syncing pauses and reconnects once it is back on.
 
-Frames are processed in memory and discarded right away; the app writes no images or cache files to storage. It connects only to the Hue Bridge on the local network and, when opened, to GitHub to look for a new version. The certificate of the bridge is stored during pairing and checked on every later connection.
+Frames are processed in memory and discarded right away; the app writes no images or cache files to storage. It connects only to the Hue Bridge on the local network.
 
 ## Known issues
 
 - **Copy protection:** Streams with DRM, such as Netflix or Disney+, reach the app as a black picture.
 - **Tunneled playback** hides the video from screen capture. If the app reports mostly black frames, turn it off in the player settings of the video app.
 - **Low memory:** When memory runs low, Android ends all background services of the same priority at once, Lightsync included. On an Nvidia Shield this happened during 4K HDR playback and when going to sleep, together with SmartTube, the Stremio server and Plex. Lightsync itself uses about 45 MB. Android only grants screen capture again after a confirmation, so opening Lightsync asks for it right away and then returns to the previous app. Closing media servers that are not needed leaves more room.
-- **HDR videos in SmartTube:** On the Shield, some HDR videos stop with a MediaCodec decoder error, also when Lightsync is not running. Turning off HDR in SmartTube plays them in SDR.
+- **HDR videos:** On the Shield, some HDR videos stop with a MediaCodec decoder error, also when Lightsync is not running.
 
 ## Build
 
