@@ -41,12 +41,16 @@
     <string name="other_ip">Other IP</string>
     <string name="pairing">Pairing…</string>
     <string name="loading_areas">Loading entertainment areas…</string>
-    <string name="no_areas">No entertainment area found. Please create one in the Hue app under “Sync”.</string>
+    <string name="no_areas">No entertainment area found. Please create one in the Hue app under Settings → Entertainment areas.</string>
     <string name="choose_area">Choose an area</string>
     <string name="area_item">%1$s (channels: %2$d)</string>
     <string name="next_start">Takes effect the next time syncing starts.</string>
     <string name="ready">Ready.</string>
     <string name="notification">Lightsync is running</string>
+    <string name="update">Update to version %1$s</string>
+    <string name="updating">Downloading update…</string>
+    <string name="test_video">Play test video</string>
+    <string name="no_video_app">No app found that can open YouTube videos.</string>
     <string name="err_button">Please press the round button on the bridge first.</string>
     <string name="err_app_id">The bridge did not return an application ID</string>
     <string name="err_area_gone">The entertainment area no longer exists</string>

@@ -40,12 +40,16 @@
     <string name="other_ip">Andere IP</string>
     <string name="pairing">Koppeln …</string>
     <string name="loading_areas">Lade Entertainment-Bereiche …</string>
-    <string name="no_areas">Kein Entertainment-Bereich vorhanden. Bitte in der Hue App unter „Sync“ anlegen.</string>
+    <string name="no_areas">Kein Entertainment-Bereich vorhanden. Bitte in der Hue App unter Einstellungen → Entertainment-Bereiche anlegen.</string>
     <string name="choose_area">Bereich auswählen</string>
     <string name="area_item">%1$s (Kanäle: %2$d)</string>
     <string name="next_start">Gilt ab dem nächsten Start.</string>
     <string name="ready">Bereit.</string>
     <string name="notification">Lightsync läuft</string>
+    <string name="update">Auf Version %1$s aktualisieren</string>
+    <string name="updating">Lade Update …</string>
+    <string name="test_video">Testvideo abspielen</string>
+    <string name="no_video_app">Keine App gefunden, die YouTube-Videos öffnen kann.</string>
     <string name="err_button">Bitte erst die runde Taste auf der Bridge drücken.</string>
     <string name="err_app_id">Bridge liefert keine Anwendungs-ID</string>
     <string name="err_area_gone">Der Entertainment-Bereich existiert nicht mehr</string>

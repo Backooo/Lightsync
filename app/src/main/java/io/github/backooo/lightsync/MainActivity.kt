@@ -2,11 +2,14 @@ package io.github.backooo.lightsync
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInstaller
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.media.projection.MediaProjectionManager
+import android.net.Uri
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.os.Bundle
@@ -22,10 +25,16 @@ import android.widget.TextView
 import java.net.Inet4Address
 import kotlin.concurrent.thread
 
+// CHARGE by Blender Studio, an openly licensed action short. SDR only: SmartTube on the Shield
+// fails to decode the HDR version of SINGULARITY, so HDR test videos would break for some viewers.
+private const val TEST_VIDEO = "https://www.youtube.com/watch?v=UXqq0ZvbOnk"
+
 class MainActivity : Activity() {
     private lateinit var settings: Settings
     private val ui = Handler(Looper.getMainLooper())
     private lateinit var status: TextView
+    private lateinit var update: Button
+    private var newTag: String? = null
     private lateinit var start: Button
     private lateinit var bridge: Button
     private lateinit var area: Button
@@ -41,19 +50,28 @@ class MainActivity : Activity() {
         box.addView(TextView(this).apply { text = getString(R.string.app_name); textSize = 30f; setTextColor(Color.WHITE) })
         status = TextView(this).apply { textSize = 17f; setTextColor(0xFFB8C4CE.toInt()); setPadding(0, dp(6), 0, dp(14)) }
         box.addView(status)
+        update = button(box) { newTag?.let { t -> load(getString(R.string.updating), { Updater.install(this, t) }) { } } }
+        update.visibility = View.GONE
         start = button(box) { toggle() }
         bridge = button(box) { findBridge() }
         area = button(box) { chooseArea() }
         bright = button(box) { settings.brightness = (settings.brightness + 1) % Settings.BRIGHTNESS.size; changed() }
         speed = button(box) { settings.speed = (settings.speed + 1) % Settings.SPEED.size; changed() }
         color = button(box) { settings.color = (settings.color + 1) % Settings.COLOR.size; changed() }
+        button(box) { playTestVideo() }.text = getString(R.string.test_video)
         setContentView(ScrollView(this).apply { addView(box) })
         refresh()
         (if (settings.areaId != null) start else bridge).requestFocus()
+        installResult(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        installResult(intent)
     }
 
     private val tick = object : Runnable { override fun run() { refresh(); ui.postDelayed(this, 1000) } }
-    override fun onResume() { super.onResume(); tick.run() }
+    override fun onResume() { super.onResume(); tick.run(); checkUpdate() }
     override fun onPause() { ui.removeCallbacks(tick); super.onPause() }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -122,6 +140,41 @@ class MainActivity : Activity() {
                 if (isDestroyed) return@post
                 r.onSuccess(done).onFailure { say(getString(R.string.error, (it as? HueException)?.describe(this) ?: it.message ?: it.javaClass.simpleName)) }
             }
+        }
+    }
+
+    /** Shows the update button only when GitHub has a newer release; without network nothing happens. */
+    private fun checkUpdate() {
+        if (newTag != null) return
+        @Suppress("DEPRECATION") val current = packageManager.getPackageInfo(packageName, 0).versionName ?: return
+        thread {
+            val tag = runCatching { Updater.latest() }.getOrNull() ?: return@thread
+            ui.post {
+                if (isDestroyed || !Updater.newer(tag, current)) return@post
+                newTag = tag
+                update.text = getString(R.string.update, tag.removePrefix("v"))
+                update.visibility = View.VISIBLE
+            }
+        }
+    }
+
+    private fun installResult(intent: Intent) {
+        if (intent.action != Updater.ACTION) return
+        when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
+            PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                @Suppress("DEPRECATION") val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
+                confirm?.let(::startActivity)
+            }
+            PackageInstaller.STATUS_SUCCESS -> say(null)
+            else -> say(getString(R.string.error, intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: ""))
+        }
+    }
+
+    private fun playTestVideo() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TEST_VIDEO)))
+        } catch (e: ActivityNotFoundException) {
+            say(getString(R.string.no_video_app))
         }
     }
 
