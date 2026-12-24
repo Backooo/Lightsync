@@ -84,7 +84,10 @@ class ColorEngine(private val channels: List<Channel>) {
             val w = 0.3f + (max(pr, max(pg, pb)) - min(pr, min(pg, pb))) / 255f
             r += LINEAR[pr] * w; g += LINEAR[pg] * w; b += LINEAR[pb] * w; sum += w
         }
-        out[at] = gamma(r / sum); out[at + 1] = gamma(g / sum); out[at + 2] = gamma(b / sum)
+        // Video black is rarely exactly 0; without this floor, dark scenes leave the lights dim white.
+        val m = gamma(max(r, max(g, b)) / sum)
+        val k = if (m > FLOOR) (m - FLOOR) / (1f - FLOOR) / m else 0f
+        out[at] = gamma(r / sum) * k; out[at + 1] = gamma(g / sum) * k; out[at + 2] = gamma(b / sum) * k
     }
 
     private fun updateBars(rows: BooleanArray, cols: BooleanArray) {
@@ -100,6 +103,7 @@ class ColorEngine(private val channels: List<Channel>) {
 
     private companion object {
         const val BLACK = 20
+        const val FLOOR = BLACK / 255f
         val LINEAR = FloatArray(256) { (it / 255f).pow(2.2f) }
         fun gamma(v: Float) = v.pow(1f / 2.2f)
     }

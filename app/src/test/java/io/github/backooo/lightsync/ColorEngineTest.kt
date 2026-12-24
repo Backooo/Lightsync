@@ -44,6 +44,12 @@ class ColorEngineTest {
         assertEquals(0f, e.step(10f).max(), 0.001f)
     }
 
+    @Test fun nearBlackFrameKeepsLampsDark() {
+        val e = ColorEngine(listOf(left, right))
+        e.feed { _, _ -> 0x101010 }   // video black is often 16, not 0
+        assertEquals(0f, e.step(10f).max(), 0.001f)
+    }
+
     @Test fun smoothingApproachesGradually() {
         val e = ColorEngine(listOf(left)).apply { saturation = 1f }
         e.feed { _, _ -> 0xFFFFFF }
