@@ -42,7 +42,7 @@ Syncing keeps running in the background while another app plays the video. **Pla
 - Each light gets its own part of the picture, based on its position in the entertainment area. Left and right pick the column, height picks the row, and lights further from the TV get a larger section.
 - Colors are averaged in linear light, with vivid pixels weighted higher so that mixed scenes do not turn grey. Near-black parts of the picture keep the light dark; small bright details such as stars in space still add a little light.
 - The colors are smoothed and sent through the Hue Entertainment API as encrypted UDP (DTLS) on the local network.
-- When the TV goes to standby, syncing pauses and reconnects once the screen is back on.
+- When the screen turns off, syncing pauses and reconnects once it is back on.
 
 Frames are processed in memory and discarded right away; the app writes no images or cache files to storage. It connects only to the Hue Bridge on the local network and, when opened, to GitHub to look for a new version. The certificate of the bridge is stored during pairing and checked on every later connection.
 
@@ -50,7 +50,7 @@ Frames are processed in memory and discarded right away; the app writes no image
 
 - **Copy protection:** Streams with DRM, such as Netflix or Disney+, reach the app as a black picture.
 - **Tunneled playback** hides the video from screen capture. If the app reports mostly black frames, turn it off in the player settings of the video app.
-- **Standby on the Nvidia Shield:** The Shield ends running apps when it goes to sleep, and Android only grants screen capture again after a confirmation. To keep syncing across standby, Lightsync holds a wake lock while syncing is on, so the Shield does not fully sleep and uses a little more power in standby. Stop syncing to let it sleep fully.
+- **Low memory:** When memory runs low, Android ends all background services of the same priority at once, Lightsync included. On an Nvidia Shield this happened during 4K HDR playback and when going to sleep, together with SmartTube, the Stremio server and Plex. Lightsync itself uses about 45 MB. Android only grants screen capture again after a confirmation, so opening Lightsync asks for it right away and then returns to the previous app. Closing media servers that are not needed leaves more room.
 - **HDR videos in SmartTube:** On the Shield, some HDR videos stop with a MediaCodec decoder error, also when Lightsync is not running. Turning off HDR in SmartTube plays them in SDR.
 
 ## Build
