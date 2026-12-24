@@ -42,6 +42,8 @@ class MainActivity : Activity() {
     private lateinit var speed: Button
     private lateinit var color: Button
     private var message: String? = null
+    private var auto = false        // the capture request came from opening the app, not from the start button
+    private var returning = false   // onResume right after the capture dialog
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -71,7 +73,14 @@ class MainActivity : Activity() {
     }
 
     private val tick = object : Runnable { override fun run() { refresh(); ui.postDelayed(this, 1000) } }
-    override fun onResume() { super.onResume(); tick.run(); checkUpdate() }
+    override fun onResume() {
+        super.onResume()
+        tick.run()
+        checkUpdate()
+        // Android ends syncing when memory runs low; opening the app asks for screen capture again right away.
+        if (returning) returning = false
+        else if (settings.wanted && !SyncService.running && settings.areaId != null) capture(auto = true)
+    }
     override fun onPause() { ui.removeCallbacks(tick); super.onPause() }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -113,22 +122,28 @@ class MainActivity : Activity() {
 
     private fun toggle() {
         when {
-            SyncService.running -> { say(null); stopService(Intent(this, SyncService::class.java)) }
+            SyncService.running -> { say(null); settings.wanted = false; stopService(Intent(this, SyncService::class.java)) }
             settings.appKey == null -> findBridge()
             settings.areaId == null -> chooseArea()
-            else -> {
-                say(null)
-                @Suppress("DEPRECATION")
-                startActivityForResult(getSystemService(MediaProjectionManager::class.java).createScreenCaptureIntent(), 1)
-            }
+            else -> capture(auto = false)
         }
+    }
+
+    private fun capture(auto: Boolean) {
+        this.auto = auto
+        say(null)
+        @Suppress("DEPRECATION")
+        startActivityForResult(getSystemService(MediaProjectionManager::class.java).createScreenCaptureIntent(), 1)
     }
 
     @Deprecated("The direct route without AndroidX")
     override fun onActivityResult(request: Int, result: Int, data: Intent?) {
         if (request != 1) return
-        if (result != RESULT_OK || data == null) { say(getString(R.string.capture_needed)); return }
+        returning = true
+        settings.wanted = result == RESULT_OK && data != null
+        if (data == null || result != RESULT_OK) { say(getString(R.string.capture_needed)); return }
         startForegroundService(Intent(this, SyncService::class.java).putExtra(SyncService.CODE, result).putExtra(SyncService.DATA, data))
+        if (auto) moveTaskToBack(true)   // back to the app the user came from
     }
 
     /** Runs work in the background and shows errors; [done] runs on the UI thread. */

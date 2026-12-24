@@ -16,6 +16,8 @@ class Settings(context: Context) {
     var brightness get() = p.getInt("brightness", 2); set(v) = p.edit().putInt("brightness", v).apply()
     var speed get() = p.getInt("speed", 1); set(v) = p.edit().putInt("speed", v).apply()
     var color get() = p.getInt("color", 1); set(v) = p.edit().putInt("color", v).apply()
+    /** True from a confirmed start until the user stops; survives Android ending the app. */
+    var wanted get() = p.getBoolean("wanted", false); set(v) = p.edit().putBoolean("wanted", v).apply()
 
     fun applyTo(e: ColorEngine) {
         e.brightness = BRIGHTNESS[brightness] / 100f

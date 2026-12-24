@@ -1,6 +1,5 @@
 package io.github.backooo.lightsync
 
-import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -21,7 +20,6 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Looper
-import android.os.PowerManager
 import android.util.Log
 
 /** Captures the screen and streams its colors to the bridge while other apps are in the foreground. */
@@ -33,7 +31,6 @@ class SyncService : Service() {
     private var display: VirtualDisplay? = null
     private var reader: ImageReader? = null
     private var worker: Thread? = null
-    private var wake: PowerManager.WakeLock? = null
     @Volatile private var engine: ColorEngine? = null
     @Volatile private var alive = true
     @Volatile private var screenOn = true
@@ -50,7 +47,6 @@ class SyncService : Service() {
         registerReceiver(screen, IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF) })
     }
 
-    @SuppressLint("WakelockTimeout")   // held for as long as syncing runs, released in onDestroy
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == UPDATE) {
             engine?.let(settings::applyTo)
@@ -63,9 +59,6 @@ class SyncService : Service() {
         val p = data?.let { getSystemService(MediaProjectionManager::class.java).getMediaProjection(intent.getIntExtra(CODE, 0), it) }
         if (p == null) { finish(getString(R.string.status_capture_denied)); return START_NOT_STICKY }
         projection = p
-        // The Shield ends running apps when it goes to sleep, which also ends the screen capture.
-        wake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Lightsync:sync")
-            .apply { setReferenceCounted(false); acquire() }
         p.registerCallback(object : MediaProjection.Callback() {
             override fun onStop() { if (alive) finish(getString(R.string.status_capture_ended)) }
         }, main)
@@ -78,7 +71,7 @@ class SyncService : Service() {
     }
 
     private fun startCapture(p: MediaProjection) {
-        val r = ImageReader.newInstance(W, H, PixelFormat.RGBA_8888, 3)
+        val r = ImageReader.newInstance(W, H, PixelFormat.RGBA_8888, 2)   // the minimum for acquireLatestImage
         r.setOnImageAvailableListener({
             val image = runCatching { it.acquireLatestImage() }.getOrNull() ?: return@setOnImageAvailableListener
             try {
@@ -177,7 +170,6 @@ class SyncService : Service() {
         projection?.stop()
         reader?.setOnImageAvailableListener(null, null)
         captureThread.quitSafely()
-        wake?.release()
         super.onDestroy()
     }
 
