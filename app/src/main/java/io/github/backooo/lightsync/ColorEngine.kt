@@ -30,13 +30,11 @@ class ColorEngine(private val channels: List<Channel>) {
     fun frame(buf: ByteBuffer, width: Int, height: Int, rowStride: Int, pixelStride: Int): Boolean {
         val rowLit = BooleanArray(height)
         val colLit = BooleanArray(width)
-        val px = IntArray(width * height)
         for (y in 0 until height) for (x in 0 until width) {
             val o = y * rowStride + x * pixelStride
             val r = buf.get(o).toInt() and 255
             val g = buf.get(o + 1).toInt() and 255
             val b = buf.get(o + 2).toInt() and 255
-            px[y * width + x] = (r shl 16) or (g shl 8) or b
             if (max(r, max(g, b)) > BLACK) { rowLit[y] = true; colLit[x] = true }
         }
         val black = rowLit.none { it }
@@ -52,7 +50,7 @@ class ColorEngine(private val channels: List<Channel>) {
             val halfH = 0.30f + 0.20f * far
             val u = ((c.x + 1f) / 2f).coerceIn(halfW, 1f - halfW)
             val v = ((1f - c.z) / 2f).coerceIn(halfH, 1f - halfH)
-            average(px, width,
+            average(buf, rowStride, pixelStride,
                 barX + ((u - halfW) * w).toInt(), barX + ((u + halfW) * w).toInt(),
                 barY + ((v - halfH) * h).toInt(), barY + ((v + halfH) * h).toInt(), out, i * 3)
         }
@@ -75,11 +73,12 @@ class ColorEngine(private val channels: List<Channel>) {
         return out
     }
 
-    private fun average(px: IntArray, width: Int, x0: Int, x1: Int, y0: Int, y1: Int, out: FloatArray, at: Int) {
+    /** Reads straight from the frame buffer, so no copy of the frame is kept in memory. */
+    private fun average(buf: ByteBuffer, rowStride: Int, pixelStride: Int, x0: Int, x1: Int, y0: Int, y1: Int, out: FloatArray, at: Int) {
         var r = 0f; var g = 0f; var b = 0f; var sum = 0f
         for (y in y0 until max(y1, y0 + 1)) for (x in x0 until max(x1, x0 + 1)) {
-            val p = px[y * width + x]
-            val pr = p shr 16 and 255; val pg = p shr 8 and 255; val pb = p and 255
+            val o = y * rowStride + x * pixelStride
+            val pr = buf.get(o).toInt() and 255; val pg = buf.get(o + 1).toInt() and 255; val pb = buf.get(o + 2).toInt() and 255
             // Vivid colors count more, otherwise mixed scenes quickly turn grey.
             val w = 0.3f + (max(pr, max(pg, pb)) - min(pr, min(pg, pb))) / 255f
             r += LINEAR[pr] * w; g += LINEAR[pg] * w; b += LINEAR[pb] * w; sum += w
