@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.backooo.lightsync"
         minSdk = 29
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
     }
     // The private key is not in the repo. Without keystore.properties the release build stays unsigned.
     val keyFile = rootProject.file("keystore.properties")
