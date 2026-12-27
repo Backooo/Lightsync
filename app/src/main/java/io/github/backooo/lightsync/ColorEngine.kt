@@ -69,6 +69,8 @@ class ColorEngine(private val channels: List<Channel>) {
             val grey = 0.299f * r + 0.587f * g + 0.114f * b
             for (k in 0..2) out[i * 3 + k] =
                 ((grey + (current[i * 3 + k] - grey) * saturation).coerceIn(0f, 1f) * brightness).coerceIn(0f, 1f)
+            // Rounding a fade's last steps leaves a single channel, which lamps show as a flash of pure blue or green.
+            if (max(out[i * 3], max(out[i * 3 + 1], out[i * 3 + 2])) < DARK) out.fill(0f, i * 3, i * 3 + 3)
         }
         return out
     }
@@ -103,6 +105,7 @@ class ColorEngine(private val channels: List<Channel>) {
     private companion object {
         const val BLACK = 20
         const val FLOOR = BLACK / 255f
+        const val DARK = 0.01f
         val LINEAR = FloatArray(256) { (it / 255f).pow(2.2f) }
         fun gamma(v: Float) = v.pow(1f / 2.2f)
     }

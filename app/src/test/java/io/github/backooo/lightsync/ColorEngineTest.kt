@@ -50,6 +50,20 @@ class ColorEngineTest {
         assertEquals(0f, e.step(10f).max(), 0.001f)
     }
 
+    @Test fun fadeToBlackNeverTurnsIntoAPureColor() {
+        for (scene in listOf(0x303438, 0x283430, 0x403830)) {   // almost grey, tinted blue, green and red
+            val e = ColorEngine(listOf(left))
+            e.feed { _, _ -> scene }
+            e.step(10f)
+            e.feed { _, _ -> 0 }
+            repeat(150) {
+                val sent = e.step(0.02f).map { (it * 65535f).toInt() }   // as in HuePacket
+                assertTrue("$sent", sent.max() == 0 || sent.min() > sent.max() / 2)
+            }
+            assertEquals(0f, e.step(0.02f).max(), 0f)
+        }
+    }
+
     @Test fun smoothingApproachesGradually() {
         val e = ColorEngine(listOf(left)).apply { saturation = 1f }
         e.feed { _, _ -> 0xFFFFFF }
