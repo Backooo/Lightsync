@@ -41,6 +41,7 @@ class MainActivity : Activity() {
     private lateinit var bright: Button
     private lateinit var speed: Button
     private lateinit var color: Button
+    private lateinit var autostart: Button
     private var message: String? = null
     private var auto = false        // the capture request came from opening the app, not from the start button
     private var returning = false   // onResume right after the capture dialog
@@ -60,6 +61,11 @@ class MainActivity : Activity() {
         bright = button(box) { settings.brightness = (settings.brightness + 1) % Settings.BRIGHTNESS.size; changed() }
         speed = button(box) { settings.speed = (settings.speed + 1) % Settings.SPEED.size; changed() }
         color = button(box) { settings.color = (settings.color + 1) % Settings.COLOR.size; changed() }
+        autostart = button(box) {
+            settings.autostart = !settings.autostart
+            message = if (settings.autostart && !android.provider.Settings.canDrawOverlays(this)) getString(R.string.autostart_setup) else null
+            changed()
+        }
         button(box) { playTestVideo() }.text = getString(R.string.test_video)
         setContentView(ScrollView(this).apply { addView(box) })
         refresh()
@@ -110,6 +116,7 @@ class MainActivity : Activity() {
         area.text = getString(R.string.area, s.areaName ?: getString(R.string.area_none))
         bright.text = getString(R.string.brightness, Settings.BRIGHTNESS[s.brightness])
         speed.text = getString(R.string.speed, getString(Settings.SPEED[s.speed].first))
+        autostart.text = getString(R.string.autostart, getString(if (s.autostart) R.string.on else R.string.off))
         color.text = getString(R.string.color, getString(Settings.COLOR[s.color].first))
     }
 
@@ -140,9 +147,7 @@ class MainActivity : Activity() {
     override fun onActivityResult(request: Int, result: Int, data: Intent?) {
         if (request != 1) return
         returning = true
-        settings.wanted = result == RESULT_OK && data != null
-        if (data == null || result != RESULT_OK) { say(getString(R.string.capture_needed)); return }
-        startForegroundService(Intent(this, SyncService::class.java).putExtra(SyncService.CODE, result).putExtra(SyncService.DATA, data))
+        if (!SyncService.start(this, result, data)) { say(getString(R.string.capture_needed)); return }
         if (auto) moveTaskToBack(true)   // back to the app the user came from
     }
 

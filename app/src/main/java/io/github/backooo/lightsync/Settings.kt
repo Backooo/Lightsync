@@ -19,6 +19,9 @@ class Settings(context: Context) {
     /** True from a confirmed start until the user stops; survives Android ending the app. */
     var wanted get() = p.getBoolean("wanted", false); set(v) = p.edit().putBoolean("wanted", v).apply()
 
+    /** Start after boot and after Android ended syncing. */
+    var autostart get() = p.getBoolean("autostart", false); set(v) = p.edit().putBoolean("autostart", v).apply()
+
     fun applyTo(e: ColorEngine) {
         e.brightness = BRIGHTNESS[brightness] / 100f
         e.smoothing = SPEED[speed].second

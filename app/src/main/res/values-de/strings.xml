@@ -45,6 +45,10 @@
     <string name="area_item">%1$s (Kanäle: %2$d)</string>
     <string name="next_start">Gilt ab dem nächsten Start.</string>
     <string name="ready">Bereit.</string>
+    <string name="autostart">Automatisch starten: %1$s</string>
+    <string name="autostart_setup">Der automatische Start braucht einmalig zwei Freigaben, siehe „Automatic start“ auf github.com/Backooo/Lightsync.</string>
+    <string name="on">An</string>
+    <string name="off">Aus</string>
     <string name="notification">Lightsync läuft</string>
     <string name="update">Auf Version %1$s aktualisieren</string>
     <string name="updating">Lade Update …</string>

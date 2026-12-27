@@ -1,5 +1,6 @@
 package io.github.backooo.lightsync
 
+import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -48,14 +49,17 @@ class SyncService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Sticky: Android restarts the service without an intent after ending it.
+        val mode = if (settings.autostart) START_STICKY else START_NOT_STICKY
         if (intent?.action == UPDATE) {
             engine?.let(settings::applyTo)
-            if (projection == null) stopSelf()
-            return START_NOT_STICKY
+            if (projection == null) { stopSelf(); return START_NOT_STICKY }
+            return mode
         }
-        if (projection != null) return START_NOT_STICKY
+        if (projection != null) return mode
+        if (intent == null) { AutoStartActivity.launch(this); stopSelf(); return START_NOT_STICKY }
         startForeground(1, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
-        @Suppress("DEPRECATION") val data = intent?.getParcelableExtra<Intent>(DATA)
+        @Suppress("DEPRECATION") val data = intent.getParcelableExtra<Intent>(DATA)
         val p = data?.let { getSystemService(MediaProjectionManager::class.java).getMediaProjection(intent.getIntExtra(CODE, 0), it) }
         if (p == null) { finish(getString(R.string.status_capture_denied)); return START_NOT_STICKY }
         projection = p
@@ -67,7 +71,7 @@ class SyncService : Service() {
         report(getString(R.string.status_connecting))
         startCapture(p)
         worker = Thread(::stream, "hue-stream").apply { start() }
-        return START_NOT_STICKY
+        return mode
     }
 
     private fun startCapture(p: MediaProjection) {
@@ -186,8 +190,17 @@ class SyncService : Service() {
         private const val W = 160
         private const val H = 90
         const val UPDATE = "update"
-        const val CODE = "code"
-        const val DATA = "data"
+        private const val CODE = "code"
+        private const val DATA = "data"
+
+        /** Takes the answer to the screen capture request; returns false if it was denied. */
+        fun start(c: Context, result: Int, data: Intent?): Boolean {
+            val ok = result == Activity.RESULT_OK && data != null
+            Settings(c).wanted = ok
+            if (ok) c.startForegroundService(Intent(c, SyncService::class.java).putExtra(CODE, result).putExtra(DATA, data))
+            return ok
+        }
+
         @Volatile var running = false; private set
         @Volatile var status: String? = null; private set
         @Volatile var framesSeen = 0; private set
